@@ -1,0 +1,23 @@
+## A. Fraction of copies moved by add_node (N=5 -> 6, 2000 docs x 3 copies = 6000; ideal = 1/(N+1) = 0.167)
+
+| vnodes | moved copies (trial 0) | fraction (trial 0) | mean fraction over 5 name sets | ideal |
+|---:|---:|---:|---:|---:|
+| 1 | 703 | 0.117 | 0.135 | 0.167 |
+| 16 | 971 | 0.162 | 0.185 | 0.167 |
+| 128 | 952 | 0.159 | 0.170 | 0.167 |
+
+## B. Balance: copies per node before add_node (ideal = 1200 each)
+
+| vnodes | copies per node (trial 0) | min | max | max/mean (mean of 5) | std/mean (mean of 5) |
+|---:|---|---:|---:|---:|---:|
+| 1 | [1646, 962, 1212, 703, 1477] | 703 | 1646 | 1.39 | 0.330 |
+| 16 | [884, 1165, 1476, 1101, 1374] | 884 | 1476 | 1.18 | 0.142 |
+| 128 | [1242, 1058, 1257, 1195, 1248] | 1058 | 1257 | 1.05 | 0.046 |
+
+## C. Exact vs HNSW inside each node (MiniHNSW fallback, 5 nodes, k=10, M=16, 50 queries, vnodes=64)
+
+| method | recall@10 | distances / query |
+|---|---:|---:|
+| exact scatter-gather | 1.000 | 6000 |
+| HNSW, ef=10 | 0.974 | 1369 |
+| HNSW, ef=50 | 1.000 | 3406 |

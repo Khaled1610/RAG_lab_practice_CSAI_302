@@ -1,0 +1,39 @@
+== Case 1: placement of 5 docs, then add_node
+doc0 ['n1', 'n5', 'n4']
+doc1 ['n2', 'n3', 'n5']
+doc2 ['n5', 'n1', 'n2']
+doc3 ['n4', 'n2', 'n5']
+doc4 ['n1', 'n5', 'n4']
+5 docs after add_node(n6): {}
+doc0 ['n1', 'n5', 'n4'] -> ['n1', 'n5', 'n4']
+doc1 ['n2', 'n3', 'n5'] -> ['n2', 'n3', 'n5']
+doc2 ['n5', 'n1', 'n2'] -> ['n5', 'n1', 'n2']
+doc3 ['n4', 'n2', 'n5'] -> ['n6', 'n4', 'n2']
+doc4 ['n1', 'n5', 'n4'] -> ['n1', 'n5', 'n4']
+300 docs: moved copies=124 of 900; docs whose placement changed=124; all changes only add n6: True
+
+== Case 2: search with one node down / all replicas of doc0 down
+all up: True 5 180 ['doc28', 'doc9', 'doc0', 'doc34', 'doc22']
+n3 down: True 4 149 ['doc28', 'doc9', 'doc0', 'doc34', 'doc22']
+doc0 replicas down: False 2 doc0 in results: False
+get(doc0) -> Unavailable no live node holds 'doc0'
+
+== Case 3: write with one replica down, then recover
+down: n1 written to: ['n4', 'n5'] get: v2
+copy on down node still holds v1 (stale): True
+recover repaired: 1
+only repaired node live -> get: v2
+
+== Case 4: write that fails with Unavailable
+Unavailable: 'doc': 1 live replicas < write_quorum 2
+copies on any node: 0 | get -> None
+
+== Case 5: batch aborted by a full node
+TransactionAborted: nodes voted NO (capacity): ['n1', 'n2', 'n5']
+copies after abort: {'n1': [], 'n2': [], 'n3': [], 'n4': [], 'n5': []}
+small batch ok: ['d0', 'd1']
+
+== Case 6: complete but stale (write_quorum=1)
+write v2 reaches: ['n5']
+search: {'results': [('doc', -0.9999999999999999)], 'complete': True, 'nodes_asked': 3, 'distances': 1} | get: OLD
+W=3, one replica down -> write refused: 'doc': 2 live replicas < write_quorum 3
